@@ -5,9 +5,13 @@ const petugasController = require('./controllers/petugasController');
 const pembayaranController = require('./controllers/pembayaranController');
 const detailPembayaranController = require('./controllers/detailPembayaranController');
 const pengeluaranController = require('./controllers/pengeluaranController');
+const logging = require('./middleware/logging');           // TAMBAH
 
 const app = express();
 const PORT = 3000;
+
+// Middleware logging: mencatat setiap request yang masuk
+app.use(logging);                                          // TAMBAH
 
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
