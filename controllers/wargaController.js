@@ -2,7 +2,6 @@ const express = require('express');
 const router = express.Router();
 const db = require('../root/db');
 const validasiWarga = require('../middleware/validasiWarga');   // TAMBAH
-const auth = require('../middleware/auth');                     // TAMBAH
 
 // GET /warga
 router.get('/', (req, res) => {
@@ -62,7 +61,7 @@ router.post('/', validasiWarga, (req, res) => {                 // UBAH: tambah 
 });
 
 // DELETE /warga/:no_kk
-router.delete('/:no_kk', auth, (req, res) => {                  // UBAH: tambah auth
+router.delete('/:no_kk', (req, res) => {
   const wargaNoKk = req.params.no_kk;
   db.query('DELETE FROM warga WHERE no_kk = ?', [wargaNoKk], (error, result) => {
     if (error) {

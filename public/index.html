@@ -19,6 +19,17 @@
   </style>
 </head>
 <body>
+  <h1>Login</h1>
+
+  <label for="username">Username</label>
+  <input type="text" id="username">
+
+  <label for="password">Password</label>
+  <input type="password" id="password">
+
+  <button onclick="login()">Login</button>
+  <div id="pesanLogin"></div>
+
   <h1>Tambah Warga Baru</h1>
 
   <label for="no_kk">No. KK (maks 16 karakter)</label>
@@ -39,8 +50,29 @@
   </table>
 
   <script>
+    let token = '';
+
+    async function login() {
+      const pesan = document.getElementById('pesanLogin');
+      const res = await fetch('/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: document.getElementById('username').value.trim(),
+          password: document.getElementById('password').value
+        })
+      });
+      const hasil = await res.json();
+      pesan.className = res.ok ? 'ok' : 'gagal';
+      pesan.textContent = hasil.message;
+      token = res.ok ? hasil.token : '';
+      document.getElementById('daftar').innerHTML = '';
+      if (res.ok) tampilkanWarga();
+    }
+
     async function tampilkanWarga() {
-      const res = await fetch('/warga');
+      const res = await fetch('/warga', { headers: { Authorization: 'Bearer ' + token } });
+      if (!res.ok) return;
       const data = await res.json();
       const tbody = document.getElementById('daftar');
       tbody.innerHTML = '';
@@ -67,7 +99,7 @@
       try {
         const res = await fetch('/warga', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
           body: JSON.stringify({ no_kk, nama })
         });
         const hasil = await res.json();
@@ -80,15 +112,13 @@
           tampilkanWarga();
         } else {
           pesan.className = 'gagal';
-          pesan.textContent = 'Gagal menyimpan (cek apakah No. KK sudah terdaftar)';
+          pesan.textContent = res.status === 401 ? 'Silakan login terlebih dahulu' : 'Gagal menyimpan (cek apakah No. KK sudah terdaftar)';
         }
       } catch (e) {
         pesan.className = 'gagal';
         pesan.textContent = 'Server tidak bisa dihubungi';
       }
     }
-
-    tampilkanWarga();
   </script>
 </body>
 </html>

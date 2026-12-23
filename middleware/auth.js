@@ -1,10 +1,11 @@
-module.exports = (req, res, next) => {
-  const token = req.headers.token;
+const sesi = require('../utils/sesi');
 
-  if (token !== 'admin123') {
-    return res.status(403).json({
-      message: 'Akses ditolak. Token tidak valid.',
-    });
+module.exports = (req, res, next) => {
+  // Header: Authorization: Bearer <token>
+  const [tipe, token] = (req.headers.authorization || '').split(' ');
+
+  if (tipe !== 'Bearer' || !sesi.has(token)) {
+    return res.status(401).json({ message: 'Silakan login terlebih dahulu' });
   }
 
   next();

@@ -91,6 +91,16 @@ CREATE TABLE pengeluaran (
     ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB;
 
+CREATE TABLE pengguna (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(50) NOT NULL UNIQUE,
+  password VARCHAR(255) NOT NULL,
+  jabatan VARCHAR(100) NOT NULL
+);
+INSERT INTO pengguna (username, password, jabatan) VALUES
+  ('almira', '123', 'Bendahara'),
+  ('jildan', '456', 'Bendahara 2');
+
 -- =====================================================
 -- 2. VIEW SALDO KAS
 -- Saldo tidak disimpan sebagai kolom, tetapi dihitung langsung dari
